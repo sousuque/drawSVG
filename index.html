@@ -4,85 +4,121 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Linea — Vector Sketch Studio</title>
+<meta name="theme-color" content="#ecedef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141619" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@300;500&display=swap">
 <style>
-:root{--bg:#f3f4f6;--panel:#fff;--line:#d9dce1;--text:#1f2937;--muted:#6b7280;--accent:#2563eb;--accent-weak:#dbeafe;--canvasbg:#d1d5db;--btn:#f3f4f6}
-@media (prefers-color-scheme:dark){:root{--bg:#1b1d21;--panel:#25282d;--line:#3a3e45;--text:#e5e7eb;--muted:#9ca3af;--accent:#60a5fa;--accent-weak:#1e3a5f;--canvasbg:#14161a;--btn:#31353c}}
+:root{color-scheme:light;--bg:#ecedef;--ink:#16181d;--mute:#666c75;--line:#c5c9cf;--acc:#1f4d5c;--ph:#d8dbe0;--warn:#a3312a;--ease:cubic-bezier(.2,.7,.1,1);--sans:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;--mid:color-mix(in srgb,var(--acc) 40%,var(--bg))}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#141619;--ink:#e4e6e9;--mute:#979da6;--line:#363a41;--acc:#8ec5d3;--ph:#23262b;--warn:#f08a80}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#141619;--ink:#e4e6e9;--mute:#979da6;--line:#363a41;--acc:#8ec5d3;--ph:#23262b;--warn:#f08a80}
+/* Linea — Sousuqué スタイルガイド準拠版
+   道具類は地と同じ色に置き、1px の線で区切る。選んでいる道具・押されたボタンだけ --acc で塗る。
+   影・角丸の面は使わない（ボタンとチップはカプセル形）。 */
+:root{--canvasbg:var(--ph)}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
-body{font:14px/1.4 system-ui,"Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;touch-action:manipulation}
-button,select,input{font:inherit;color:inherit}
+body{font:300 14px/1.6 var(--sans);letter-spacing:.04em;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button,select,input{font:inherit;color:inherit;letter-spacing:inherit}
 button{cursor:pointer}
-.btn{background:var(--btn);border:1px solid var(--line);border-radius:8px;padding:5px 10px;min-height:32px}
-.btn:hover{border-color:var(--accent)}
-.btn.on{background:var(--accent-weak);border-color:var(--accent);color:var(--accent);font-weight:600}
-.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
-.btn:disabled{opacity:.4;cursor:default}
-header{display:flex;gap:6px;align-items:center;padding:6px 8px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
-header .sep{width:1px;height:22px;background:var(--line);margin:0 2px}
-header h1{font-size:15px;margin:0 6px 0 2px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.btn{background:none;border:1px solid var(--line);border-radius:999px;padding:3px 14px;min-height:32px;font-size:13px;letter-spacing:.06em;white-space:nowrap;transition:color .3s,border-color .3s,background-color .3s,opacity .3s}
+.btn:hover{border-color:var(--acc);color:var(--acc)}
+.btn.on{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.btn.primary{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.btn.primary:hover,.btn.on:hover{color:var(--bg);opacity:.85}
+.btn:disabled{opacity:.4;cursor:default;pointer-events:none}
+
+/* ナビ */
+header{display:flex;gap:8px;align-items:center;padding:12px 16px;background:var(--bg);border-bottom:1px solid var(--line);flex-wrap:wrap}
+header .sep{width:1px;height:20px;background:var(--line);margin:0 6px}
+header h1{display:flex;align-items:baseline;gap:10px;font-size:14px;font-weight:500;letter-spacing:.04em;margin:0 14px 0 4px;white-space:nowrap}
+header h1 small{font-size:13px;font-weight:300;letter-spacing:.1em;color:var(--mute)}
 main{flex:1;display:flex;min-height:0;position:relative}
-#tools{width:68px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px;padding:8px 6px;overflow:auto}
-#tools button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:6px 2px;border-radius:10px;background:transparent;border:1px solid transparent}
-#tools button.on{background:var(--accent-weak);border-color:var(--accent);color:var(--accent)}
-#tools svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* 道具 */
+#tools{width:72px;background:var(--bg);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px;padding:10px 6px;overflow:auto}
+#tools button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;letter-spacing:0;padding:8px 2px;border-radius:0;background:transparent;border:0;color:var(--mute);transition:color .3s,background-color .3s}
+#tools button:hover{color:var(--acc)}
+#tools button.on{background:var(--acc);color:var(--bg)}
+#tools svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #vp{flex:1;position:relative;overflow:hidden;background:var(--canvasbg);touch-action:none;cursor:crosshair;min-width:0}
 #vp svg{display:block;width:100%;height:100%}
 #cursor{position:absolute;left:0;top:0;border-radius:50%;border:1px solid #000;box-shadow:0 0 0 1px #fff;pointer-events:none;display:none}
-#panel{width:288px;background:var(--panel);border-left:1px solid var(--line);overflow:auto;touch-action:pan-y;padding:8px 12px 24px}
-#panel section{padding:10px 0;border-bottom:1px solid var(--line)}
-#panel h3{font-size:12px;margin:0 0 6px;color:var(--muted);font-weight:600;letter-spacing:.04em}
+
+/* パネル */
+#panel{width:296px;background:var(--bg);border-left:1px solid var(--line);overflow:auto;touch-action:pan-y;padding:4px 20px 28px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#panel section{padding:16px 0;border-bottom:1px solid var(--line)}
+#panel h3{font-size:13px;margin:0 0 10px;color:var(--mute);font-weight:300;letter-spacing:.1em}
 #panel section[hidden]{display:none}
-.row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .row.sp{justify-content:space-between}
-input[type=range]{flex:1;min-width:0}
-input[type=number],input[type=text],select{background:var(--btn);border:1px solid var(--line);border-radius:6px;padding:4px 6px;min-height:30px}
+input[type=range]{flex:1;min-width:0;accent-color:var(--acc)}
+input[type=checkbox],input[type=radio]{accent-color:var(--acc)}
+input[type=number],input[type=text],select{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:4px 0;min-height:30px;outline:0;transition:border-color .3s}
+input[type=number]:focus,input[type=text]:focus,select:focus{border-color:var(--acc)}
+select option{background:var(--bg);color:var(--ink)}
 input[type=number]{width:76px}
-input[type=color]{width:44px;height:34px;padding:0;border:1px solid var(--line);border-radius:6px;background:none}
-.sw{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
-.sw i{width:24px;height:24px;border-radius:6px;border:1px solid var(--line);cursor:pointer}
-.chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
-.chips button{padding:2px 7px;min-height:26px;font-size:12px}
-#prev{height:104px;border:1px dashed var(--line);border-radius:8px;margin-top:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:repeating-conic-gradient(#8881 0 25%,#0000 0 50%) 0 0/16px 16px}
+input[type=color]{width:44px;height:32px;padding:0;border:1px solid var(--line);border-radius:0;background:none}
+.sw{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.sw i{width:22px;height:22px;border:1px solid var(--line);cursor:pointer;transition:border-color .3s}
+.sw i:hover{border-color:var(--acc)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chips button{padding:1px 10px;min-height:26px;font-size:12px}
+#prev{height:104px;border:1px solid var(--line);margin-top:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:repeating-conic-gradient(#8881 0 25%,#0000 0 50%) 0 0/16px 16px}
 #prev i{display:block;border-radius:50%;background:#000;flex:none}
-.small{font-size:12px;color:var(--muted)}
-.layer{display:flex;align-items:center;gap:4px;padding:3px 4px;border:1px solid var(--line);border-radius:8px;margin-bottom:4px;background:var(--btn)}
-.layer.active{border-color:var(--accent);background:var(--accent-weak)}
-.layer .lname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 2px}
+.small{font-size:12px;letter-spacing:.06em;color:var(--mute)}
+.layer{display:flex;align-items:center;gap:4px;padding:4px 0;border-bottom:1px solid var(--line);transition:color .3s}
+#layerList{border-top:1px solid var(--line)}
+.layer.active{color:var(--acc)}
+.layer.active .lname{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em}
+.layer .lname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 2px;cursor:pointer}
 .layer input{flex:1;min-width:0}
-.ib{background:none;border:0;padding:4px;display:flex;border-radius:6px}
-.ib:hover{background:#8883}
-.ib svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.lbtns{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
-.lbtns .btn{padding:3px 8px;min-height:28px;font-size:12px}
-#status{display:flex;gap:14px;padding:3px 10px;background:var(--panel);border-top:1px solid var(--line);font-size:12px;color:var(--muted);flex-wrap:wrap}
-#toast{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);background:#111c;color:#fff;padding:8px 14px;border-radius:20px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:90vw;text-align:center}
+.ib{background:none;border:0;padding:4px;display:flex;color:var(--mute);transition:color .3s}
+.ib:hover{color:var(--acc)}
+.ib svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.lbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.lbtns .btn{padding:1px 12px;min-height:28px;font-size:12px}
+
+#status{display:flex;gap:20px;padding:6px 16px;background:var(--bg);border-top:1px solid var(--line);font-size:12px;letter-spacing:.06em;color:var(--mute);flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:48px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 22px;font-size:14px;letter-spacing:.06em;opacity:0;pointer-events:none;transition:opacity .3s;z-index:50;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
-#busy{position:fixed;inset:0;background:#0004;display:none;align-items:center;justify-content:center;z-index:60;color:#fff;font-size:16px}
-dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);padding:18px 20px;width:min(440px,92vw)}
-dialog::backdrop{background:#0006}
-dialog h2{margin:0 0 12px;font-size:17px}
-dialog label{display:flex;gap:8px;align-items:center;margin:6px 0}
-dialog fieldset{border:1px solid var(--line);border-radius:10px;margin:10px 0;padding:6px 12px 8px}
-dialog .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
-#sInfo{font-size:13px;margin-top:8px;min-height:36px;color:var(--muted)}
+#busy{position:fixed;inset:0;background:rgb(0 0 0/.35);display:none;align-items:center;justify-content:center;z-index:60;color:#fff;font-size:15px;letter-spacing:.06em}
+
+/* ダイアログ：地と同じ色、1px の枠、角は 0 */
+dialog{border:1px solid var(--line);border-radius:0;background:var(--bg);color:var(--ink);padding:28px;width:min(460px,92vw)}
+dialog[open]{animation:up .55s var(--ease) both}
+dialog::backdrop{background:rgb(0 0 0/.35)}
+dialog h2{margin:0 0 16px;font-size:20px;font-weight:300;letter-spacing:.04em}
+dialog label{display:flex;gap:10px;align-items:center;margin:8px 0}
+dialog fieldset{border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:14px 0;padding:10px 0 12px}
+dialog legend{font-size:13px;letter-spacing:.1em;color:var(--mute);padding:0 8px 0 0}
+dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+#sInfo{font-size:13px;letter-spacing:.06em;margin-top:10px;min-height:36px;color:var(--mute)}
 .row[hidden]{display:none}
-#wheelBox{position:relative;width:180px;height:180px;margin:0 auto 8px;touch-action:none}
+
+/* 色 */
+#wheelBox{position:relative;width:180px;height:180px;margin:0 auto 12px;touch-action:none}
 #wheel{display:block;width:180px;height:180px;border-radius:50%;cursor:crosshair}
 #wheelMark{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid #fff;box-shadow:0 0 0 1px #000;border-radius:50%;pointer-events:none}
-#colorPrev{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);flex:none}
-.pts{display:flex;flex-wrap:wrap;gap:5px}
-.pts .btn{padding:3px 9px;min-height:30px}
+#colorPrev{width:32px;height:32px;border:1px solid var(--line);flex:none}
+.pts{display:flex;flex-wrap:wrap;gap:6px}
+.pts .btn{padding:1px 12px;min-height:30px}
 #panelBtn{display:none}
-@media (max-width:860px){
+
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
+@media(max-width:860px){
   #panelBtn{display:inline-block}
-  #panel{position:absolute;right:0;top:0;bottom:0;z-index:10;box-shadow:-4px 0 16px #0004;transform:translateX(100%);transition:transform .2s}
+  #panel{position:absolute;right:0;top:0;bottom:0;z-index:10;transform:translateX(100%);transition:transform .55s var(--ease)}
   body.panel-open #panel{transform:none}
 }
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <header>
-  <h1 title="Vector Sketch Studio" style="letter-spacing:.08em;font-weight:700">Linea<span style="font-weight:400;font-size:11px;color:var(--muted);margin-left:6px;letter-spacing:.04em">Vector Sketch Studio</span></h1>
+  <h1 title="Vector Sketch Studio">Linea — Vector Sketch Studio<small>drawSVG</small></h1>
   <button class="btn" id="bNew">新規</button>
   <button class="btn primary" id="bSave">保存</button>
   <button class="btn" id="bCanvas">キャンバス設定</button>
@@ -677,8 +713,8 @@ function drawSel() {
   selG.replaceChildren();
   if (!sel || !sel.els.length) { updateSelUI(); return; }
   const [x0, y0, x1, y1] = sel.bb = selBBox(sel.els), k = S.view.k;
-  el('rect', { x: x0, y: y0, width: x1 - x0, height: y1 - y0, fill: 'rgba(37,99,235,.06)', stroke: '#2563eb', 'stroke-width': 1.5, 'stroke-dasharray': '6 4', 'vector-effect': 'non-scaling-stroke' }, selG);
-  el('circle', { cx: x1, cy: y1, r: 8 / k, fill: '#fff', stroke: '#2563eb', 'stroke-width': 2, 'vector-effect': 'non-scaling-stroke' }, selG);
+  el('rect', { x: x0, y: y0, width: x1 - x0, height: y1 - y0, fill: 'rgba(31,77,92,.06)', stroke: '#1f4d5c', 'stroke-width': 1.5, 'stroke-dasharray': '6 4', 'vector-effect': 'non-scaling-stroke' }, selG);
+  el('circle', { cx: x1, cy: y1, r: 8 / k, fill: '#fff', stroke: '#1f4d5c', 'stroke-width': 2, 'vector-effect': 'non-scaling-stroke' }, selG);
   updateSelUI();
 }
 function updateSelUI() {
@@ -951,7 +987,7 @@ vp.addEventListener('pointerdown', e => {
       D = { kind: 'selmove', id: e.pointerId, mode: hit, sx: wx, sy: wy, orig: sel.els.map(getM), bb: sel.bb.slice() };
     } else {
       clearSel();
-      D = { kind: 'lasso', id: e.pointerId, P: [wx, wy], path: el('path', { fill: 'rgba(37,99,235,.08)', stroke: '#2563eb', 'stroke-width': 1.5, 'stroke-dasharray': '6 4', 'vector-effect': 'non-scaling-stroke' }, overlay) };
+      D = { kind: 'lasso', id: e.pointerId, P: [wx, wy], path: el('path', { fill: 'rgba(31,77,92,.08)', stroke: '#1f4d5c', 'stroke-width': 1.5, 'stroke-dasharray': '6 4', 'vector-effect': 'non-scaling-stroke' }, overlay) };
     }
   }
 });
